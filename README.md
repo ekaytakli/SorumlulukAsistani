@@ -1,0 +1,32 @@
+# Sorumluluk Asistanı
+Türkiye'deki kişisel, idari ve finansal sorumlulukları yaşam profiline göre takip etmeyi amaçlayan ücretsiz, reklamsız Android uygulaması.
+
+## Mevcut kapsam
+Bu sürüm Aşama 1 altyapısıdır: Hilt, beş sekmeli Navigation Compose, açık/koyu/sistem teması ve İstanbul tarih biçimi. Ürün henüz kullanıma/yayına hazır değildir. Ekranlar geliştirme durumunu açıkça gösterir; sahte varlık veya ödeme içermez.
+Room, onboarding, kurallar, bildirim, hesap ve bulut senkronizasyonu henüz uygulanmadı. Tam durum: DEVELOPMENT_STATUS.md.
+
+## Ortam ve çalıştırma
+Android Studio'da kök dizini açın, Gradle sync yapın, Android SDK 37'yi kurun. Gradle JDK ayarı gradle/gradle-daemon-jvm.properties ile uyumlu olmalıdır.
+İncelenen ortam: Windows 11, Gradle 9.6.0, AGP 9.5.3, launcher JDK 26.0.1; daemon kriteri Java 25. JVM bytecode hedefi 17.
+Minimum SDK 26: java.time desteği ve bağımlılıklarla uyumlu sade tarih altyapısı için mevcut değer korundu. Android 8 öncesi cihazlar desteklenmez.
+Version catalog bağımlılıkları tek yerde yönetir. AGP'nin yerleşik Kotlin desteği korunur; ayrıca kotlin-android uygulanmaz.
+Run > app ile cihazda çalıştırın. Firebase dosyası olmadan altyapı açılır. Gerçek misafir veri kaydı Aşama 2–3'te gelecektir.
+
+## Kontroller
+PowerShell:
+```
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:lintDebug
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+Son komut bağlı cihaz/emülatör gerektirir. Gerçek sonuçlar TESTING.md içinde tutulur.
+
+## Public repository güvenliği
+Yerel SDK yolu içeren local.properties, ortam dosyaları, Firebase yapılandırmaları ve imzalama anahtarları Git dışında tutulur. Kendi SDK yolunuzu Android Studio ile oluşturun. Gradle Wrapper ve kaynak dosyaları depoda kalmalıdır.
+İnceleme sonucu ve erişilemeyen dosyalar SECURITY_REVIEW.md içinde açıklanmıştır. .gitignore önceden izlenen dosyaları veya Git geçmişini temizlemez. İlk commit öncesinde staged dosya adlarını ve içeriğini yerel olarak inceleyin; gizli değerleri rapor veya issue içine yapıştırmayın.
+
+## Dış kurulum
+Firebase ve OAuth adımları FIREBASE_SETUP.md içindedir. Yönetici paneli henüz uygulanmadı; ADMIN_PANEL.md tasarım ve kurulum gereksinimlerini açıklar.
+Üretim resmi kural verisi bulunmaz. DATA_SOURCES.md doğrulama politikasını tanımlar.
+Tema tercihi SavedStateHandle ile ekran yeniden oluşturulmasında korunur; kalıcı DataStore sonraki aşamadır.

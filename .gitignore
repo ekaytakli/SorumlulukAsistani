@@ -1,0 +1,91 @@
+# Local IDE and assistant state (AGENTS.md remains versioned)
+.idea/
+*.iml
+*.ipr
+*.iws
+.fleet/
+.vscode/
+.codex/
+.agents/
+
+# Gradle / Kotlin / Android generated state, at every module level
+.gradle/
+.kotlin/
+build/
+out/
+.externalNativeBuild/
+.cxx/
+captures/
+.navigation/
+local.properties
+*.local.properties
+gradle.properties.local
+
+# Environment files and private configuration
+.env
+.env.*
+*.env
+*.env.*
+secrets.properties
+secrets.*.properties
+credentials.properties
+key.properties
+keystore.properties
+signing.properties
+secrets/
+.secrets/
+.aws/
+.ssh/
+
+# Firebase client config is excluded as a public-repository precaution.
+# Admin credentials are secrets and must never be distributed.
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*serviceaccount*.json
+*firebase-adminsdk*.json
+*credentials*.json
+.firebase/
+firebase-debug.log*
+
+# Signing keys, private keys, and credential containers
+*.jks
+*.keystore
+*.keystore.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Packaged builds, profiling output, logs, and local user data
+*.apk
+*.aab
+*.apks
+*.hprof
+*.heapdump
+*.trace
+*.log
+logs/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# OS / editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# Do not ignore *.jar, gradle/, *.properties, *.json or source/resources globally.
+# Keep gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar,
+# gradle-wrapper.properties (including checksum), version catalog, JVM criteria,
+# Gradle build scripts, sources, resources, tests and documentation.
