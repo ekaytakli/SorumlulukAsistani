@@ -1,7 +1,9 @@
 # Gizlilik ve güvenlik
-Mevcut altyapı: hesap, ağ istemcisi, kişisel veri toplama ve analitik içermez. Geçici tema tercihi uygulama state'inde tutulur.
+Aşama 2 (10.12.2026): hesap, Firebase, ağ istemcisi ve analitik yoktur. Tema, uygulama tercihleri ve rastgele yerel misafir UUID'si DataStore'da saklanır. Room kişisel kayıt depolama API'lerini sağlar; profil/varlık giriş ekranları henüz bulunmaz. Veriler cihaz dışına gönderilmez ve hassas kayıtlar loglanmaz.
 Planlanan ürün: minimum veri, yerel Room, açık onayla hesap senkronizasyonu. T.C. kimlik numarası, kart/banka şifresi ve belge görseli istenmez.
-Aşama 2'den önce kişisel veritabanı ve DataStore için Android bulut/cihaz aktarım yedekleme dışlamaları yapılmalı; mevcut şablon henüz kişisel veri saklamıyor.
+AndroidManifest allowBackup=false. backup_rules.xml ve data_extraction_rules.xml içinde tüm standart/cihaz korumalı root/file/database/sharedpref ve external veri alanları hem bulut hem cihaz aktarımı için dışlandı; Room WAL/SHM ve files/datastore tercihleri de kapsanır. Köklenmiş cihaz veya üreticiye özgü aktarım araçları için mutlak koruma iddia edilmez; gerçek cihaz backup/D2D denemesi henüz yapılmadı.
+Room/DataStore Android uygulama özel depolama alanını kullanır; uygulama düzeyinde ek veritabanı şifrelemesi eklenmedi. Bozuk tercih dosyası sessizce yenilenmez, UI hata ve tekrar dene gösterir. Varlık silme geçmişi koruyan mantıksal silmedir; tüm kişisel verileri silme özelliği değildir. Uygulamayı kaldırma veya sistemden veriyi temizleme yerel verileri kaybettirir.
+Kullanıcı izolasyonu owner filtreleri ve bileşik FK ile desteklenir. API caller'ı owner UUID'sini doğru kapsamlamalıdır; bu yerel temel gelecekte sunucu kimlik doğrulaması ve Firestore rules yerine geçmez. Bulut aktarımı, hesap değiştirme ve kullanıcı onay akışı henüz uygulanmadı.
 Firebase rules, kullanıcı sahiplik kontrolü, sunucu yönetici claim, TLS, log redaksiyonu, yeniden doğrulamalı hesap silme ve tombstone zorunludur.
 Bildirimlerde kilit ekranı içeriği özel tutulmalı. Exact alarm izni istenmemeli.
 ## Gizlilik politikası taslağı

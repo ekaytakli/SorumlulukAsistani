@@ -1,4 +1,31 @@
 # Public repository öncesi güvenlik ve gizlilik incelemesi
+
+## Emülatör doğrulaması güvenlik kontrolü — 10.12.2026
+- Bu oturumda yeni ürün özelliği eklenmedi. Değişiklikler: Version Catalog test bağımlılıkları (Espresso 3.7.0/AndroidX JUnit 1.3.0), MainActivity sistem çubuğu tema düzeltmesi, yeni ThemeStartupTest ve üç durum/test/güvenlik belgesi.
+- Git status ile çalışma ağacındaki değişen ve yeni dosya grupları incelendi. Önceki Aşama 2 değişiklikleri korundu; hiçbir dosya commit/stage/push edilmedi.
+- Build çıktıları hariç proje genelinde anahtar/token, özel anahtar, service-account alanları ve parola atama desenleri arandı: eşleşme yok. Dokümantasyonda kullanıcı dizini/e-posta desenleri: eşleşme yok. Yeni test yalnızca tema etiketleri ve sentetik uygulama akışını kullanır; gerçek kişisel veri içermez.
+- git check-ignore -v --no-index local.properties ve Room v1 şeması birlikte kontrol edildi: yalnızca local.properties için .gitignore:20 eşleşmesi döndü. Şema ignore edilmez ve git status çıktısında app/schemas yeni dosya dizini olarak görünür; Git'e eklenebilir. Index değiştirilmedi.
+- git ls-files ile local.properties/şema için izlenme durumunu ayrıca doğrulama çağrısı kullanıcı tarafından reddedildi. Yeniden denenmedi. Bu oturumda local.properties'in index'te zaten izlenmediği ayrıca kesinleştirilmiş sayılmaz; ignore kuralı önceden izlenen bir dosyayı index'ten çıkarmaz.
+- .gitignore ve local.properties içeriği değiştirilmedi. Test raporları/build çıktıları Git dışındaki build dizininde kaldı; emülatör ekran görüntüleri kaynaklara eklenmedi.
+- Son kaynakla 10 cihaz testi (0 başarısız/0 atlanan), 18 yeniden yürütülen JVM testi, assembleDebug ve lintDebug başarılı. Açık/koyu/sistem teması, yeniden açılış ve sistem çubuğu görünümü doğrulandı. Emülatörde force-stop/COLD yeniden açılışta tercih korundu.
+- Sınırlar: desen taraması gizlenmiş/şifrelenmiş tüm sırları bulma garantisi vermez; tüm Git geçmişi yeniden taranmadı. Gerçek cihaz/diğer API ve backup/D2D aktarımı bu test oturumunda yoktur.
+- Cihaz verileri buluta veya harici tarama servisine gönderilmedi. Yeni izin/Firebase/analitik eklenmedi. Commit/push yapılmadı.
+
+Aşağıdaki bölümler önceki tarihli denetim kayıtlarıdır.
+
+
+## Aşama 2 güncellemesi — 10.12.2026
+Bu bölüm aşağıdaki önceki incelemeyi günceller; önceki tarihli kayıtlar tarihsel kapsamını korur.
+- Başlangıçta git status --short temizdi; son commit 6149e8c (feat: initialize Android project architecture). Artık Git deposu vardır; önceki incelemedeki depo yok sonucu 09.12.2026'ya aittir.
+- Mevcut .gitignore korundu. app/schemas altındaki Room v1 JSON'u kişisel veri değil şema metadatasıdır ve depoya dahil edilmelidir.
+- Yeni modeller/testler gerçek kullanıcı, kimlik bilgisi, API anahtarı, token veya şifre içermez. Fixture adları Test, tarihler sentetiktir; resmi yükümlülük verisi değildir.
+- Room ve DataStore yalnızca cihazda çalışır. Firebase, analytics veya ağ istemcisi eklenmedi; dış veri aktarımı yoktur.
+- allowBackup=false ve XML dışlamaları bulut/cihaz transferi için yapılandırıldı. Yerel varlık tombstone'u geçmişi korur; ödeme ve tamamlanma cascade silinmez.
+- Tercih okuma/yazma hatalarında kullanıcı verisi/kimliği sessizce sıfırlanmaz. Teknik istisna ve kişisel kayıtlar UI/log'a yazdırılmaz.
+- Debug build/lint ve 18 JVM testi başarılı; Android test APK derlendi. Cihaz yokken Room/Compose/backup davranışı çalıştırılmış sayılmaz.
+- Commit, push veya canlı dağıtım yapılmadı. Bu değişiklikler için tüm Git geçmişi yeniden taranmadı; önceki denetim kapsamı/sınırları aşağıdadır.
+
+## Önceki denetim — 09.12.2026
 Tarih: 09.12.2026. Kapsam: dosya paylaşımı ve gizli bilgi denetimi; ürünün yayın güvenliği sertifikası değildir.
 
 ## Sonuç

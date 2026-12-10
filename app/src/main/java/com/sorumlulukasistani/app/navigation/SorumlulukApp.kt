@@ -71,14 +71,14 @@ fun SorumlulukApp(today: String, theme: ThemeMode, onThemeChange: (ThemeMode) ->
                                     }
                                 }
                                 Text("Geliştirme aşaması", style = MaterialTheme.typography.titleMedium)
-                                Text("Uygulamanın altyapısı hazırlandı. Yaşam profili, yerel veri kaydı ve otomatik sorumluluk üretimi henüz kullanıma hazır değil.")
+                                Text("Uygulamanın altyapısı hazırlandı. Yerel veri altyapısı hazır. Yaşam profili ekranları ve otomatik sorumluluk üretimi henüz kullanıma hazır değil.")
                             }
                             Destination.CALENDAR -> Text("Takvim ve güne ait sorumluluklar, yerel veri katmanı tamamlandığında burada gösterilecek.")
                             Destination.PAYMENTS -> Text("Ödeme kaydı ve istatistikler henüz hazır değil. Uygulama gerçek ödeme işlemi gerçekleştirmeyecek.")
                             Destination.ASSETS -> Text("Çoklu araç, gayrimenkul ve diğer yaşam kategorilerinin ekleme formları sonraki aşamada geliştirilecek.")
                             Destination.PROFILE -> {
                                 Text("Yerel başlangıç • Hesap bağlantısı yok")
-                                Text("Bu sürüm kişisel veri toplamıyor. Firebase ve misafir veri kaydı henüz bağlanmadı.")
+                                Text("Tercihler ve rastgele yerel misafir kimliği yalnızca bu cihazda saklanır. Bulut bağlantısı yok.")
                                 Text("Görünüm", style = MaterialTheme.typography.titleLarge)
                                 listOf(
                                     ThemeMode.SYSTEM to "Sistem teması",
@@ -89,7 +89,7 @@ fun SorumlulukApp(today: String, theme: ThemeMode, onThemeChange: (ThemeMode) ->
                                         Text(if (mode == theme) "$label • Seçili" else label)
                                     }
                                 }
-                                Text("Tema seçimi bu oturumda korunur. Kalıcı tercihler veri katmanıyla eklenecek.")
+                                Text("Tema seçiminiz cihazda saklanır ve uygulamayı yeniden açtığınızda korunur.")
                             }
                         }
                         HorizontalDivider()
