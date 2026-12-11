@@ -1,6 +1,7 @@
 # Geliştirme kuralları
 Önce DEVELOPMENT_STATUS.md ve ROADMAP.md okuyun.
 - Türkçe, tr-TR, Europe/Istanbul, TRY kullanın.
+- Git commit mesajları Türkçe olmalıdır; Conventional Commits ön ekleri korunabilir.
 - Tek app modülünde feature paketleri; presentation → domain, data → domain. Domain Android, Room ve Firebase içermez.
 - ViewModel doğrudan Room/Firebase çağırmaz. Repository ve use case kullanın.
 - Room kişisel verilerin yerel doğruluk kaynağı olacaktır. Hilt ve lifecycle-aware Flow kullanın.

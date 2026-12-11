@@ -14,6 +14,7 @@ interface RecordsDao {
     @Update suspend fun updateUser(row: UserEntity): Int
 
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertCategories(rows: List<LifeCategoryEntity>)
+    @Query("SELECT * FROM life_categories WHERE ownerId = :owner") suspend fun categorySnapshot(owner: UUID): List<LifeCategoryEntity>
     @Query("DELETE FROM life_categories WHERE ownerId = :owner") suspend fun clearCategories(owner: UUID)
     @Query("SELECT * FROM life_categories WHERE ownerId = :owner") fun categories(owner: UUID): Flow<List<LifeCategoryEntity>>
 

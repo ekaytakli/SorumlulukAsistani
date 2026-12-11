@@ -1,5 +1,21 @@
 # Test ve doğrulama kaydı
 
+## Aşama 3 — 12.12.2026, son doğrulama
+- Kullanıcının Device Manager Cold Boot işlemi sonrasında adb devices emulator-5554 device gösterdi. Veri silme/Wipe Data yapılmadı.
+- Son birleşik komut: connectedDebugAndroidTest, assembleDebug, testDebugUnitTest, lintDebug, assembleDebugAndroidTest (--console=plain). Exit 0, BUILD SUCCESSFUL, 4m46s; 94 görev (10 çalıştı, 84 güncel). Gereksiz tekrar çalıştırma yapılmadı.
+- JVM: 24 başarılı, 0 başarısız. Önceki kararlı çalışmada gerçekten yürütüldü; son birleşik çalışmada testDebugUnitTest UP-TO-DATE idi. Eski 18 + 6 LifeProfileTest; Room/DataStore yazma sırası/hata/yeniden deneme, aynı misafir kimliği, boş seçim, atlamada koruma, eksik Room profili kurtarma, eşzamanlı tamamlama, SavedStateHandle taslağı.
+- Android: 16 test içeren paket son kaynakla connectedDebugAndroidTest üzerinde başarılı: Navigation 1, RoomRepository 8, ThemeStartup 2, Onboarding 4, şablon 1. Görev başarısızlığı yok. HTML raporunu IDE ile açma çağrısı sonuçlandırılamadığından ayrı HTML özetindeki atlanan test sayısı doğrulanmadı; sayı kaynak test envanterine dayanır.
+- RoomRepositoryTest kullanıcı izolasyonu, foreign key/unique kısıtları, transaction rollback, geçmiş ödeme/tamamlama koruması ve idempotent misafir profili/kategori kaldırırken varlığı korumayı kapsar.
+- OnboardingTest gerçek yerel Room + geçici DataStore üzerinde ilk açılış, 11 kategori, çoklu seçim/kaldırma, koşullu özet, boş seçim/geri, kayıt/yeniden açma, atlama ve tercih yazma hatası sonrası UI yeniden denemesini kapsar.
+- ThemeStartupTest eski tema/başlangıç/sistem çubuğu beklentilerini korur. İlk açılışta gerçek atlama kullanılır; ikinci açılış onboarding gösterirse test başarısız olur. Ek test yatay rotasyon/Activity recreate sırasında taslağı doğrular.
+- Ara derleme hataları: NavigationTest trailing lambda uyumluluğu ve testte PreferencesRepository alıcı gölgelemesi düzeltildi. Son pakette bu hatalar yoktur.
+- Manuel: uygulama emülatöre dağıtıldı; karşılama, kategori seçimi/kaydırma, seçili etiketi, koşullu özet, kayıt sonrası ana sayfa, gerçek profil kategorisi, koyu tema ve koyu onboarding ekranı görüldü. Metin/butonların sistem çubuklarıyla örtüşmesi gözlenmedi.
+- adb force-stop ardından am start -W: Status ok, LaunchState COLD. Onboarding tekrarlanmadı; Profilde aynı kategori ve Koyu tema • Seçili korundu.
+- Sınırlar: tek API 37 emülatörü; fiziksel cihaz, diğer API/ekran boyutları, TalkBack oturumu, büyütülmüş yazı, canlı sistem teması değişiminin iki yönü ve gerçek backup/D2D transferi test edilmedi. Force-stop sonrası kaydedilmemiş taslak garantisi verilmez.
+- Şema v1/10 tablo değişmedi; gerçek olmayan migration testi eklenmedi. Gizli bilgi desen taraması ve belge yol/e-posta taraması eşleşme vermedi.
+Aşağıdaki kayıtlar önceki oturumlara aittir.
+
+
 ## Aşama 1–2 emülatör doğrulaması — 10.12.2026
 - adb devices: emulator-5554 device; Medium_Phone_API_37.0, Android 17 emülatörü.
 - İlk connectedDebugAndroidTest: 9 test, 1 başarısız NavigationTest, 7 RoomRepositoryTest ve şablon testi başarılı. Doğrudan instrument çıktısı Espresso 3.5.1'in InputManager.getInstance metodunu bulamadığını gösterdi. am instrument komutunun exit 0 dönmesi testlerin geçtiği anlamına gelmedi; runner FAILURES çıktısı esas alındı.

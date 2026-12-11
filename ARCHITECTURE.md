@@ -1,4 +1,10 @@
 # Mimari
+Aşama 3 — 12.12.2026: feature/onboarding altında OnboardingViewModel, OnboardingHost ve kaydırılabilir karşılama/seçim/koşullu özet ekranları eklendi. Profil sekmesi gerçek kategori listesini gösterir.
+ManageLifeProfile mevcut repository'leri koordine eder; Hilt singleton Mutex eşzamanlı kayıtları sıraya alır. Room transaction önce, DataStore tamamlandı bayrağı sonra yazılır. İkinci yazma hatasında Room verisi korunur, yeniden deneme idempotenttir. Bayrak true/Room profil eksikse aynı UUID ile eksik profil güvenle oluşturulur; mevcut kategoriler silinmez.
+Onboarding tamamlanması ayrı UI dalıdır; eski wizard geri yığınında tutulmaz. Düzenleme sırasında beş sekmeli navigasyon SaveableStateHolder ile saklanır.
+Taslak seçim, adım ve düzenleme modu SavedStateHandle'dadır: rotasyon/Activity yeniden oluşturulmasında korunur; sistem saved-state verdiğinde süreç yeniden oluşturulmasında da geri gelebilir. Force-stop/görev silme gibi saved-state garantisi olmayan kapanışlarda kaydedilmemiş taslak garanti edilmez. Kalıcı Room seçimleri başlangıçta tekrar okunur.
+Saklama/geri yükleme hatasında teknik istisna kullanıcıya gösterilmez; hata ve tekrar dene vardır. Tema için mevcut AppViewModel ve sistem çubuğu düzeltmesi korunmuştur.
+
 Tek app modülü, feature tabanlı katmanlar. Aşama 2 (10.12.2026).
 - domain/model: doğrulamalı modeller, Long/ISO Money, 11 sealed AssetDetails, katalog ve yerel tercihler. Android/Room/Firebase bağımlılığı yoktur; Kotlin/Java, coroutines Flow, javax.inject ve tipli serialization kullanılır.
 - domain/repository: RecordsRepository, CatalogRepository, PreferencesRepository sözleşmeleri.
@@ -26,4 +32,4 @@ Kaynaklar:
 - https://developer.android.com/training/data-storage/room/migrating-db-versions
 - https://developer.android.com/topic/libraries/architecture/datastore
 
-Kapsam dışı: onboarding/CRUD ekranları, otomatik kural değerlendirme, WorkManager bildirimi, Firebase ve yönetici paneli. Bu aşamadaki entity ve katalog modelleri bu işlevlerin uygulanmış olduğu anlamına gelmez.
+Kapsam dışı: kapsamlı varlık CRUD ekranları, otomatik kural değerlendirme, WorkManager bildirimi, Firebase ve yönetici paneli. Bu aşamadaki entity ve katalog modelleri bu işlevlerin uygulanmış olduğu anlamına gelmez.

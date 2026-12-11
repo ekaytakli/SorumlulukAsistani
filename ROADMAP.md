@@ -12,4 +12,4 @@ Her aşamanın çıkış kapısı: derleme, ilgili anlamlı testler, hata düzel
 10. Yayın: gerçek cihaz/UI/migration/security testleri, erişilebilirlik, ikon, release optimizasyonu, gizlilik metinleri ve Play kontrolü.
 
 ## Öncelikli sonraki iş
-Aşama 2: domain varlık ve sorumluluk modellerini, kuruş tabanlı para tipini ve Room şemasını ekleyin. Sahte içerik yerine bu kaynaktan reaktif ekranlara geçin.
+Aşama 3 onboarding/yaşam profili kodu eklendi. Doğrulama sonuçları DEVELOPMENT_STATUS.md içinde tutulur. Bir sonraki kapsam Aşama 4 çoklu varlık formlarıdır; ayrıca talimat olmadan başlanmaz.

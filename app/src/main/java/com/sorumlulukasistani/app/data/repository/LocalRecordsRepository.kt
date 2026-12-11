@@ -31,6 +31,21 @@ class LocalRecordsRepository @Inject constructor(
         for (row in dao.pendingNotifications(owner, id)) changed(owner, row.id, SyncRecordType.NOTIFICATION, clock.instant())
         dao.clearPendingNotifications(owner, id)
     }
+    override suspend fun getProfile(owner: UUID) = withContext(Dispatchers.IO) { dao.user(owner)?.toDomain() }
+    override suspend fun saveGuestLifeProfile(owner: UUID, categories: Set<AssetCategory>?) = transaction {
+        var modified = false
+        if (dao.user(owner) == null) {
+            dao.insertUser(UserProfile(id = owner, createdAt = clock.instant()).toEntity())
+            modified = true
+        }
+        val existing = dao.categorySnapshot(owner).map { it.category }.toSet()
+        if (categories != null && existing != categories) {
+            dao.clearCategories(owner)
+            dao.insertCategories(categories.map { LifeCategoryEntity(owner, it) })
+            modified = true
+        }
+        if (modified) changed(owner, owner, SyncRecordType.PROFILE)
+    }
     override suspend fun saveProfile(profile: UserProfile) = transaction {
         val old = dao.user(profile.id)
         if (old == null) dao.insertUser(profile.toEntity())

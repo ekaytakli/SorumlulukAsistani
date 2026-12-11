@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import com.sorumlulukasistani.app.domain.model.ThemeMode
+import com.sorumlulukasistani.app.feature.onboarding.presentation
 
 private enum class Destination(val label: String, val icon: ImageVector) {
     HOME("Ana Sayfa", Icons.Default.Home),
@@ -28,7 +29,9 @@ private enum class Destination(val label: String, val icon: ImageVector) {
 
 /** Altyapı ekranı; gerçek veri işlevleri tamamlanana kadar ürün verisi göstermez. */
 @Composable
-fun SorumlulukApp(today: String, theme: ThemeMode, onThemeChange: (ThemeMode) -> Unit) {
+fun SorumlulukApp(today: String, theme: ThemeMode,
+    categories: Set<com.sorumlulukasistani.app.domain.model.AssetCategory> = emptySet(), onEditProfile: (() -> Unit)? = null,
+    onThemeChange: (ThemeMode) -> Unit) {
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
     Scaffold(
@@ -71,7 +74,7 @@ fun SorumlulukApp(today: String, theme: ThemeMode, onThemeChange: (ThemeMode) ->
                                     }
                                 }
                                 Text("Geliştirme aşaması", style = MaterialTheme.typography.titleMedium)
-                                Text("Uygulamanın altyapısı hazırlandı. Yerel veri altyapısı hazır. Yaşam profili ekranları ve otomatik sorumluluk üretimi henüz kullanıma hazır değil.")
+                                Text("Yaşam profilin kaydedildi. Ayrıntılı varlık ekranları ve otomatik sorumluluk üretimi sonraki aşamalarda eklenecek.")
                             }
                             Destination.CALENDAR -> Text("Takvim ve güne ait sorumluluklar, yerel veri katmanı tamamlandığında burada gösterilecek.")
                             Destination.PAYMENTS -> Text("Ödeme kaydı ve istatistikler henüz hazır değil. Uygulama gerçek ödeme işlemi gerçekleştirmeyecek.")
@@ -79,6 +82,13 @@ fun SorumlulukApp(today: String, theme: ThemeMode, onThemeChange: (ThemeMode) ->
                             Destination.PROFILE -> {
                                 Text("Yerel başlangıç • Hesap bağlantısı yok")
                                 Text("Tercihler ve rastgele yerel misafir kimliği yalnızca bu cihazda saklanır. Bulut bağlantısı yok.")
+                                Text("Misafir kullanıcı", style = MaterialTheme.typography.titleMedium)
+                                Text("Yaşam profilin: ${categories.size} kategori")
+                                categories.sortedBy { it.ordinal }.forEach { category ->
+                                    Text(category.presentation().title)
+                                }
+                                if (onEditProfile != null) Button(onClick = onEditProfile) { Text("Yaşam profilini düzenle") }
+                                Text("Kategori kaldırmak varlıklarını veya geçmiş kayıtlarını silmez.")
                                 Text("Görünüm", style = MaterialTheme.typography.titleLarge)
                                 listOf(
                                     ThemeMode.SYSTEM to "Sistem teması",

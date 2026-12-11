@@ -1,5 +1,21 @@
 # Public repository öncesi güvenlik ve gizlilik incelemesi
 
+## Aşama 3 — 12.12.2026
+- Başlangıç çalışma ağacı temiz, son commit dbdbb1e. Commit veya push yapılmadı. Türkçe commit mesajı kuralı AGENTS.md'ye eklendi.
+- Yeni onboarding ekranları yalnızca 11 yaşam kategorisini toplar. Telefon, adres, banka/kimlik bilgisi veya gerçek kişisel test verisi istenmez.
+- Var olan DataStore misafir UUID'si kullanılır; Room UserProfile ve LifeProfile yereldir. Yeni kullanıcı kimliği, Firebase/analytics/ağ erişimi, izin veya dış veri aktarımı eklenmedi.
+- Room profili ve kategoriler transaction ile yazıldıktan sonra DataStore tamamlandı bayrağı yazılır. Yarım yazma yeniden denenebilir; mevcut kullanıcı/varlık/ödeme geçmişi sıfırlanmaz.
+- .gitignore ve backup dışlamaları korunur. local.properties/keystore/.env gibi ignored dosyalar okunmadı; tüm ignored dosyalara erişim istenmedi. Önceki index kontrolü reddi yeniden denenmedi.
+- Kaynaklarda anahtar/token/private-key/parola-atama desenleri arandı; eşleşme bulunmadı. Bu desen kontrolü tüm gizlenmiş sırların yokluğunu garanti etmez.
+- Room v1 ve 10 tablo değiştirilmedi; şema metadata olarak kalır. Yeni entity/veri tabanı veya destructive migration yok.
+- local.properties dışlaması ve şemanın dışlanmaması önceki denetimde doğrulanmıştı; .gitignore değişmedi. Son bağımsız git check-ignore çağrısının araç yanıtı alınamadığı için bu oturumda yeni bir dışlama/index doğrulaması yapılmış sayılmaz. Son tamamlanan git diff --check ve şema farkı kontrolü başarılıdır.
+- Kullanıcının Cold Boot işlemi ADB offline sorununu çözdü. Son kaynakla connectedDebugAndroidTest ve derleme/lint görevleri exit 0 (4m46s); 16 Android testlik paket başarılı. Önceki gerçek çalıştırmada 24 JVM testi başarılıydı; son komutta JVM görevi UP-TO-DATE. HTML raporundaki ayrı atlanan sayısı IDE okuması sonuçlanmadığından doğrulanmadı.
+- Karşılama/seçim/özet/kayıt/Profil akışı ve açık-koyu görünüm emülatörde incelendi. Süreç force-stop/COLD yeniden açılışında kategori ve koyu tema korundu. Wipe Data yapılmadı.
+- Son kaynak/konfigürasyon gizli bilgi desen taraması ile Markdown kullanıcı yolu/e-posta taramasında eşleşme yok. Yeni/değişen dosya listesinde yerel yapılandırma, anahtar veya üretilen APK bulunmadı. Git şema farkı yok; diff whitespace kontrolü hata vermedi.
+- Fiziksel cihaz/diğer API, TalkBack, büyük yazı ve gerçek backup/D2D aktarımı doğrulanmadı. Tüm Git geçmişi yeniden taranmadı; ignored hassas dosyaların içeriğine veya index'e tekrar erişim talep edilmedi. Desen taraması tüm sırların yokluğunu garanti etmez.
+Aşağıdaki bölümler önceki denetimlerin tarihsel kayıtlarıdır.
+
+
 ## Emülatör doğrulaması güvenlik kontrolü — 10.12.2026
 - Bu oturumda yeni ürün özelliği eklenmedi. Değişiklikler: Version Catalog test bağımlılıkları (Espresso 3.7.0/AndroidX JUnit 1.3.0), MainActivity sistem çubuğu tema düzeltmesi, yeni ThemeStartupTest ve üç durum/test/güvenlik belgesi.
 - Git status ile çalışma ağacındaki değişen ve yeni dosya grupları incelendi. Önceki Aşama 2 değişiklikleri korundu; hiçbir dosya commit/stage/push edilmedi.

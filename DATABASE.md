@@ -38,7 +38,7 @@ Room tutarı minor/currency iki sütununda saklar. LocalDate epochDay Long; Inst
 
 ## DataStore
 user_preferences.preferences_pb: tema, onboarding tamamlanması, rastgele misafir UUID, bildirim tercihleri/günleri/saati ve haftanın başlangıcı.
-Bu küçük cihaz tercihleri Room'da yinelenmez. Misafir UUID atomik edit ile yalnızca bir kez oluşturulur; profil ekranları hazır olmadığından Room UserProfile otomatik yaratılmaz. Varlık eklemeden önce aynı UUID ile saveProfile çağrılmalıdır.
+Bu küçük cihaz tercihleri Room'da yinelenmez. Aşama 3'te mevcut DataStore UUID'si saveGuestLifeProfile ile UserProfile'a bağlanır. UserProfile ve kategori değişiklikleri aynı Room transaction'ında, tamamlandı işareti daha sonra DataStore'da yazılır. Eksik kullanıcı oluşturulur; mevcut oluşturma zamanı/ad değiştirilmez. Aynı seçim tekrarında metadata revizyonu artırılmaz. null kategori (atlama/kurtarma) mevcut seçimleri korur; boş set yalnızca açık kayıtta kategorileri kaldırır, varlıkları silmez. Şema v1 ve 10 tablo değişmedi; migration gerekmedi.
 Bozuk/okunamayan DataStore sessizce sıfırlanmaz; yeni misafir kimliği atayıp veriyi sahipsiz bırakmak yerine UI hata ve yeniden dene gösterir.
 
 ## Migration politikası

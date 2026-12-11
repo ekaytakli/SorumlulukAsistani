@@ -1,61 +1,42 @@
 # Geliştirme durumu
-Tarih: 10.12.2026. Mevcut aşama: 2 — veri katmanı ve API 37 emülatör testleri doğrulandı. Ürün henüz yayınlanabilir değildir.
+12.12.2026 — Aşama 3 geliştirmesi ve erişilebilir API 37 emülatör doğrulaması tamamlandı. Aşağıda belirtilen cihaz/erişilebilirlik kontrolleri kapsam dışında kaldı. Ürün henüz yayınlanabilir değildir.
 
-## Son cihaz doğrulaması — 10.12.2026
-emulator-5554 üzerinde NavigationTest, 7 RoomRepositoryTest, yeni ThemeStartupTest ve şablon test dahil 10 cihaz testi başarılı. Yeni test gerçek başlangıç, üç tema, Activity yeniden açılışında kalıcılık ve durum çubuğu simgelerini doğrular.
-Espresso API 37 uyumsuzluğu test bağımlılıkları 3.7.0/JUnit 1.3.0 ile düzeltildi. Görsel kontrolde bulunan koyu tema durum çubuğu simge hatası MainActivity SystemBarStyle.auto ile giderildi.
-Son assembleDebug + testDebugUnitTest (yeniden yürütüldü, 18 PASSED) + yeniden lint analizleri/lintDebug + connectedDebugAndroidTest exit 0 (2m10s).
-Ayrı force-stop + COLD başlangıç sonrasında koyu tema/Seçili etiketi korundu. Fiziksel cihaz, diğer API seviyeleri ve gerçek backup/D2D aktarımı hâlâ denenmedi.
-Değişen/yeni dosyalar güvenlik desenleriyle tarandı; gizli bilgi eşleşmesi bulunmadı. .gitignore korundu. Yeni özellik, commit veya push yok. Ayrıntılar TESTING ve SECURITY_REVIEW içinde. git check-ignore local.properties dışlamasını ve şemanın ignore edilmediğini doğruladı; index izlenme durumunu ayrıca kontrol eden git ls-files çağrısı kullanıcı tarafından reddedildi, bu kontrol yeniden denenmedi.
+## Başlangıç
+AGENTS, ROADMAP, DEVELOPMENT_STATUS, ARCHITECTURE, DATABASE, TESTING, SECURITY_REVIEW ve PRIVACY_AND_SECURITY incelendi. Git başlangıçta temiz, son commit dbdbb1e (feat: Room veritabanı ve DataStore altyapısını oluştur). Commit/push yapılmadı. Türkçe commit mesajı kuralı AGENTS.md'ye eklendi.
 
-## Başlangıç ve kapsam
-AGENTS, ROADMAP, ARCHITECTURE, DATABASE, önceki durum/test ve güvenlik belgeleri incelendi.
-Git çalışma ağacı başlangıçta temizdi; son commit 6149e8c (feat: initialize Android project architecture). Çalışan Aşama 1 yapısı korundu. Commit/push yapılmadı.
-Aşama 2 dışında onboarding/varlık ekranı, kural motoru, Firebase, WorkManager veya yönetici paneli geliştirilmedi.
+## Tamamlanan kod
+- İlk açılışta karşılama, Misafir olarak devam et, 11 kategorili çoklu seçim ve koşullu özet.
+- Seçimsiz devam, geri/düzenle, kurulum atlama; atlamada mevcut kategori/veri korunur, yeni kullanıcı için boş yaşam profili.
+- Aynı DataStore misafir UUID'si ile Room UserProfile. saveGuestLifeProfile transaction'ı eksik kullanıcıyı oluşturur, mevcut oluşturma zamanı/adı korur. Tekrarda aynı satır/kategoriler için gereksiz revizyon yok.
+- ManageLifeProfile singleton Mutex ile eşzamanlı tamamlama; Room önce, DataStore bayrağı sonra. Tercih yazma hatasında Room saklanır ve tekrar denenir. Bayrak true/Room eksikse aynı UUID ile kontrollü oluşturma.
+- Profilde gerçek kategori listesi/sayısı ve yaşam profili düzenleme. Kategori kaldırmak varlık/ödeme/geçmiş silmez.
+- OnboardingViewModel yalnızca use case kullanır. Loading/saving/error/retry, art arda tıklama koruması; seçimler hata sırasında kaybolmaz.
+- SavedStateHandle ile adım/seçim/düzenleme modu; SaveableStateHolder ile ana sekme navigasyonunun düzenleme sırasında korunması.
+- Açık/koyu/sistem tema ve önceki sistem çubuğu düzeltmesi korundu.
+- Şema v1, 10 tablo ve entity'ler değişmedi; migration gerekmedi.
+- Yeni bağımlılık, Firebase, bildirim/motor/resmi katalog/admin veya kapsamlı varlık formu eklenmedi.
 
-## Tamamlananlar
-- Version Catalog: Room runtime/compiler/testing 2.8.5, DataStore Preferences 1.3.0, coroutines core/test 1.11.0, serialization JSON 1.9.0 ve mevcut Kotlin 2.2.10 serialization plugin. AGP 9.5.3, Gradle 9.6, SDK 26–37 ve Hilt/KSP korundu.
-- 15 istenen ana domain modeli; 11 tipli AssetDetails kategorisi; para, tarih, kaynak/yayın durumu ve tamamlanma doğrulamaları.
-- Room AssistantDatabase v1, 10 entity/tablo, DAO, mapper, bileşik owner FK'leri, sorgu indeksleri ve owner/occurrence unique kısıtı.
-- Gerçek v1 şeması app/schemas/com.sorumlulukasistani.app.core.database.AssistantDatabase/1.json altında dışa aktarıldı. Destructive migration yok; hayali v0 migration testi üretilmedi.
-- Domain repository sözleşmeleri, yerel implementasyonlar ve temel varlık/tercih use case'leri. Flow ve suspend; IO/transaction kullanımı.
-- Çoklu varlık ekleme/düzenleme/listeleme/mantıksal silme API'leri. Düzenlemede stale updatedAt koruması.
-- Ödeme/tamamlama ayrımı, idempotent tamamlama, resmi tarihi değiştirmeyen erteleme, iptal edilen bildirim kayıtları için metadata tombstone.
-- Silmede tamamlanan/geçmiş tarihli sorumluluk ve ödeme geçmişi korunur. Bağımlı aktif kira geliri bulunan gayrimenkul silinmez.
-- Yerel SyncMetadata revizyon/tombstone temeli; ağ veya senkronizasyon işlemi yok.
-- DataStore: tema, onboarding bayrağı, rastgele misafir UUID, bildirim tercihleri, haftanın başlangıcı.
-- AppViewModel repository/use case üzerinden kalıcı tema okur/yazar. Loading/Ready/Error ve tekrar dene; bozuk tercihler/kimlik sessizce sıfırlanmaz.
-- allowBackup=false; legacy backup ve Android 12+ cloud/device-transfer XML dışlamaları. Kişisel veri/anahtar/log veya cihaz dışı aktarım eklenmedi; .gitignore değişmedi.
+## Dosyalar
+Yeni: feature/onboarding (VM, Host, Screen), domain/usecase/ManageLifeProfile.kt, LifeProfileTest.kt, OnboardingTest.kt.
+Güncellenen: RecordsRepository sözleşmesi, LocalRecordsRepository, RecordsDao, MainActivity, SorumlulukApp, ThemeStartupTest, RoomRepositoryTest; ilgili dokuz belge.
+.gitignore, backup dışlamaları ve gizli yerel yapılandırmalar değiştirilmedi.
 
-## Önceki Aşama 2 doğrulama sonuçları
-- Başlangıç assembleDebug + testDebugUnitTest + lintDebug: exit 0, 5s; test görevi UP-TO-DATE.
-- adb devices: bağlı cihaz yok. connectedDebugAndroidTest çalıştırılmadı.
-- İlk Aşama 2 denemesi: debug ve Android test APK derlendi; 17 JVM testinde 2 başarısız. Sebep: JSON tür ayracı type alan çakışması. kind ayracıyla düzeltildi.
-- Son assembleDebug + testDebugUnitTest + lintDebug + assembleDebugAndroidTest: exit 0, BUILD SUCCESSFUL, 5m17s, 93 görev (28 çalıştı, 65 güncel).
-- 18 JVM testi PASSED: yeni 15 test (10 model/mapper/tarih/para, 4 gerçek DataStore dosya testi, 1 ViewModel/use case testi), önceki 2 tarih testi ve 1 şablon test.
-- RoomRepositoryTest içindeki 7 cihaz testi ile mevcut Compose testi DERLENDİ ancak ÇALIŞTIRILMADI. UI akışları/Android SQL çalışma zamanı ve backup/D2D cihaz davranışı doğrulanmış sayılmaz.
-- git diff --check exit 0; Git'in mevcut Windows LF/CRLF dönüşüm uyarıları var. IDE Gradle sync başarılı.
-- DataStore transitif protobuf/JDK Unsafe uyarısı ve native debug strip uyarısı kaydedildi; son test/derleme geçti. Lint görev başarısı sıfır uyarı garantisi değildir.
-- İki toplu IDE çağrısı zaman aşımına uğradı; dosyalar yeniden okunarak durum doğrulandı, eksik işlemler bağımsız çağrılarla tamamlandı.
-Ayrıntılar TESTING.md, veri sözleşmesi DATABASE.md içindedir.
+## Gerçek kontroller
+- İlk derlemede eski NavigationTest çağrı biçiminin yeni parametrelerle uyumsuzluğu bulundu; fonksiyonun trailing lambda uyumluluğu düzeltilerek test beklentisi korunmuştur.
+- Son birleşik connectedDebugAndroidTest + assembleDebug + testDebugUnitTest + lintDebug + assembleDebugAndroidTest: exit 0, BUILD SUCCESSFUL (4m46s; 94 görev, 10 çalıştı/84 güncel).
+- 24 JVM testi önceki kararlı çalışmada gerçekten yürütüldü ve başarılı: önceki 18 + 6 LifeProfileTest. Son birleşik komutta JVM görevi UP-TO-DATE idi; yeniden yürütüldü olarak raporlanmaz.
+- Son Android paketi 16 test içerir ve connectedDebugAndroidTest başarılı: Navigation 1, RoomRepository 8, ThemeStartup 2, Onboarding 4, şablon 1. HTML özetini IDE ile okuma sonuçlanmadığından ayrı atlanan sayısı teyit edilmedi.
+- Başlangıçtaki ADB offline sorunu kullanıcının Cold Boot işlemiyle çözüldü; adb devices emulator-5554 device. Wipe Data yok.
+- Manuel görsel kontrol: karşılama, seçim kartları/kaydırma, seçili etiketi, koşullu özet, kayıt, ana sayfa ve gerçek Profil verisi; açık ve koyu onboarding görünümü. Sistem çubuğu örtüşmesi gözlenmedi.
+- force-stop + am start -W: Status ok, LaunchState COLD. Onboarding tekrar açılmadı; aynı kategori ve koyu tema korundu.
+- Ek UI testinin ilk derlemesindeki tercih repository alıcısı gölgelemesi düzeltildi. Son pakette başarısız görev yok.
+- KSP/lint sırasında kaynak düzenlenmesine rastlayan ara denemede FIR inceleme hatası görüldü; son başarılı kararlı çalışmada tekrarlanmadı. Protobuf/JDK Unsafe uyarıları sürüyor.
+- Son gizli bilgi desen taraması ve Markdown yerel yol/e-posta taraması eşleşme vermedi. Git değişiklik listesi incelendi, şema farkı yok, diff whitespace kontrolü hata vermedi. TESTING ve SECURITY_REVIEW gerçek sonuçlarla güncellendi.
 
-## Önemli teknik sınırlar
-- Room kişisel kayıtların, DataStore cihaz tercihlerinin kaynağıdır. Subscription/InstallmentPlan Asset ayrıntısıdır; ayrı yinelenen kimlik/sahiplik tabloları yoktur.
-- AssetDetails sealed JSON payload v1 ile tutulur; kategori ve kira-gayrimenkul ilişkisi SQL sütunlarındadır. Alan/sınıf/sürüm değişikliklerinde migration gerekir.
-- Misafir UUID tercihlerde oluşturulur. Profil ekranı henüz bulunmadığından Room UserProfile otomatik yaratılmaz; varlık API'sinden önce aynı UUID ile saveProfile gerekir.
-- Kullanıcı scope/FK izolasyonu yerel temeldir; henüz hesap değiştirme/oturum yönetimi veya Firebase yetkilendirmesi yok.
-- SyncMetadata ağ outbox/çakışma çözümü değildir. Katalog modelleri kural motoru değildir; resmi üretim verisi bulunmaz.
-- Tema JVM dosya yeniden açılışı, emülatör Activity yeniden açılışı ve ayrı force-stop/COLD başlangıcıyla doğrulandı. SQL entegrasyon testleri API 37 emülatöründe geçti; fiziksel cihaz/diğer sürümler bekliyor.
-- İlk v2 migration'ı gerçek v1 şemasından veri koruyarak test edilmelidir.
+## Taslak davranışı
+Rotasyon ve Activity yeniden oluşturulması seçimleri korur. Sistem SavedState sağlarsa süreç yeniden oluşturulmasında da geri yüklenir. Force-stop/görev silme gibi durumlarda kaydedilmemiş taslak garanti edilmez; kalıcı Room profili başlangıçta geri okunur. Başarılı kayıt sonrası onboarding geri yığınında kalmaz.
+Tema testinde ilk kurulum yalnızca gerçek atlama akışıyla tamamlanır; eski renk, yeniden açılış ve sistem çubuğu kabul kriterleri kaldırılmadı.
 
-## Dosya grupları
-Yeni: domain/model Money, AssetDetails, Records; domain/repository ve StorageUseCases; core/database; data/local, mapper, repository; di/StorageModule; app/schemas v1; 3 yeni JVM test dosyası ve RoomRepositoryTest.
-Güncel: version catalog, app Gradle, MainActivity/AppViewModel/navigasyon durum metinleri, manifest ve iki backup XML.
-Belgeler: README, DATABASE, ARCHITECTURE, bu dosya, TESTING, PRIVACY_AND_SECURITY, SECURITY_REVIEW.
-
-## Eksikler ve dış kurulum
-API 37 emülatör testleri geçti; fiziksel cihaz ve sürüm çeşitliliği kontrolleri gereklidir. Aşama 3–10 özellikleri hâlâ eksiktir: gerçek yaşam profili/onboarding ve CRUD ekranları, motor, takvim/ödemeler/dashboard, bildirim, Firebase/sync, admin paneli, yayın kalite kapıları.
-Gerçek Firebase projesi/OAuth/SHA/admin yetkisi, ilgili yıl resmi kaynak doğrulaması, hukuk incelemesi ve release imzası ileride gerekecektir; bu aşamada bunlar etkinleştirilmedi.
-
-## Sonraki aşama
-connectedDebugAndroidTest ve tema kontrolleri API 37 emülatöründe tamamlandı. Fiziksel cihaz/diğer API ve backup aktarım kontrolleri kaldı. Sonra yalnızca yeni talimatla Aşama 3: mevcut DataStore misafir kimliğini Room UserProfile/LifeProfile ile bağlayan onboarding ve koşullu yaşam profili akışı. Aşama 2 sonunda duruldu.
+## Kalan doğrulamalar ve sonraki aşama
+Fiziksel cihaz, diğer API/ekran boyutları, TalkBack oturumu, büyütülmüş yazı, sistem temasını canlı iki yönde değiştirme ve gerçek backup/D2D transferi bu oturumda test edilmedi. HTML raporunun ayrı atlanan sayısı okunamadı; kaynak envanteri ve başarılı Gradle cihaz görevi kaydedildi. Bu sınırlar yayın kontrolünde ayrıca ele alınmalıdır.
+Aşama 3 kapsamındaki çalışma durduruldu. Aşama 4'e başlanmadı; commit/push yapılmadı. Sonraki ürün aşaması varlık yönetimidir ve ayrı talimatla başlatılacaktır.

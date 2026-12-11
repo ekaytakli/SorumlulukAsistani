@@ -26,6 +26,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
+    private val onboarding: com.sorumlulukasistani.app.feature.onboarding.OnboardingViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -47,10 +48,10 @@ class MainActivity : ComponentActivity() {
             }
             SorumlulukAsistaniTheme(darkTheme = darkTheme) {
                 when (state) {
-                    is PreferencesUiState.Ready -> SorumlulukApp(
-                        today = viewModel.todayLabel(), theme = theme,
-                        onThemeChange = viewModel::setTheme
-                    )
+                    is PreferencesUiState.Ready -> com.sorumlulukasistani.app.feature.onboarding.OnboardingHost(onboarding) { categories, edit ->
+                        SorumlulukApp(today = viewModel.todayLabel(), theme = theme, onThemeChange = viewModel::setTheme,
+                            categories = categories, onEditProfile = edit)
+                    }
                     else -> Scaffold { padding ->
                         Column(
                             Modifier.fillMaxSize().padding(padding).padding(24.dp),

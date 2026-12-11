@@ -6,6 +6,8 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 
 interface RecordsRepository {
+    suspend fun getProfile(owner: UUID): UserProfile?
+    suspend fun saveGuestLifeProfile(owner: UUID, categories: Set<AssetCategory>?)
     suspend fun saveProfile(profile: UserProfile)
     suspend fun saveLifeProfile(profile: LifeProfile)
     fun observeLifeProfile(owner: UUID): Flow<LifeProfile>

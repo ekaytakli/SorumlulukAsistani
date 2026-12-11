@@ -129,4 +129,15 @@ class RoomRepositoryTest {
         try { repository.saveLifeProfile(LifeProfile(UUID.randomUUID(),setOf(AssetCategory.VEHICLE))); fail("Missing owner accepted") }
         catch (_: IllegalArgumentException) { }
     }
+    @Test fun guestSetupIsIdempotentAndCategoryRemovalKeepsAssets(): Unit = runBlocking {
+        val original = repository.getProfile(owner)
+        val asset = asset(); repository.addAsset(asset)
+        repeat(3) { repository.saveGuestLifeProfile(owner, setOf(AssetCategory.VEHICLE)) }
+        assertEquals(original, repository.getProfile(owner))
+        repository.saveGuestLifeProfile(owner, emptySet())
+        assertEquals(listOf(asset), repository.observeAssets(owner).first())
+        assertTrue(repository.observeLifeProfile(owner).first().categories.isEmpty())
+        repository.saveGuestLifeProfile(owner, null)
+        assertEquals(original, repository.getProfile(owner))
+    }
 }
