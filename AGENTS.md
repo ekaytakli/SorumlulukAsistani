@@ -12,4 +12,9 @@
 - Sahte anahtar, kişisel demo veri, destructive migration ve hassas log eklemeyin.
 - IDE read/write araçlarıyla kullanıcı değişikliklerini koruyun.
 - Her aşamada derleme, ilgili test ve lint çalıştırın; gerçek sonucu durum belgelerine yazın.
+- Yerel testleri scripts/run-tests.ps1 ile yürütün: -Mode Unit|Android|Lint|All. Android için -Serial ile tek cihaz seçin. Önce scripts/check-test-environment.ps1 -RequireDevice kullanın; ortam hazır değilse uzun tekrar döngüsüne girmeyin.
+- Test altyapısı değiştiğinde scripts/test-test-infrastructure.ps1 öz testlerini çalıştırın. Yeni test bağımlılığı eklemek yerine mevcut JUnit/Compose/Room altyapısını koruyun.
+- Betikler ayrı uitest varyantını (.testhost paketi) kullanır. Kullanıcının normal uygulamasında test/pm clear/uninstall yapmayın. Wipe Data, kill-server, global Java süreçlerini öldürme ve emülatör yeniden başlatma uygulamayın. AGP yalnızca ayrı test paketi ve sentetik fixture dosyalarını yönetebilir.
+- build/local-tests altındaki summary.json ve JUnit XML gerçek sonuç kaynağıdır. Timeout/Environment/Infrastructure sonucu test başarısı değildir; kısmi sayıları nihai toplam olarak göstermeyin. Cache ile kullanılan sonucu yeniden çalıştırılmış gibi raporlamayın; -Force yalnızca gerekçeli tekrar içindir.
+- Rapor, ekran görüntüsü ve yerel günlükleri yalnızca Git dışındaki build/local-tests altında tutun. TESTING.md ve DEVELOPMENT_STATUS.md sonuçlarını güncelleyin; IDE ekran okumasını test doğrulamasının ön koşulu yapmayın.
 - Canlı dağıtım ve ücretli hizmet için kullanıcı onayı gerekir.

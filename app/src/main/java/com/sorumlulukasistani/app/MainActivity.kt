@@ -26,6 +26,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
+    private val assets: com.sorumlulukasistani.app.feature.assets.AssetsViewModel by viewModels()
     private val onboarding: com.sorumlulukasistani.app.feature.onboarding.OnboardingViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,8 +50,10 @@ class MainActivity : ComponentActivity() {
             SorumlulukAsistaniTheme(darkTheme = darkTheme) {
                 when (state) {
                     is PreferencesUiState.Ready -> com.sorumlulukasistani.app.feature.onboarding.OnboardingHost(onboarding) { categories, edit ->
+                        val assetState by assets.state.collectAsStateWithLifecycle()
                         SorumlulukApp(today = viewModel.todayLabel(), theme = theme, onThemeChange = viewModel::setTheme,
-                            categories = categories, onEditProfile = edit)
+                            categories = categories, assetsViewModel = assets,
+                            onEditProfile = { assetState.workspace?.let { onboarding.editCategories(it.categories) } ?: edit() })
                     }
                     else -> Scaffold { padding ->
                         Column(

@@ -54,6 +54,10 @@ class OnboardingViewModel @Inject constructor(
         saved["editing"] = true
         saved["step"] = 1
     }
+    fun editCategories(categories: Set<AssetCategory>) {
+        edit()
+        saved["categories"] = ArrayList(categories.map { it.name })
+    }
     fun cancelEdit() { if (!mutable.value.saving) { saved["editing"] = false; saved["step"] = 0 } }
     fun save(skip: Boolean = false) {
         if (mutable.value.saving || mutable.value.session == null) return

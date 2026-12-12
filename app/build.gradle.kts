@@ -22,7 +22,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Scripted device tests use a separate package; existing user app/data are never reset.
+    testBuildType = if (providers.gradleProperty("isolatedTests").isPresent) "uitest" else "debug"
     buildTypes {
+        create("uitest") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".testhost"
+            matchingFallbacks += listOf("debug")
+        }
         release {
             optimization {
                 enable = true
@@ -42,6 +49,11 @@ android {
             it.testLogging { events("passed", "skipped", "failed") }
         }
     }
+}
+
+// Compose test activity/manifest and debug tooling must also exist in the isolated host.
+configurations.named("uitestImplementation") {
+    extendsFrom(configurations.getByName("debugImplementation"))
 }
 
 ksp {

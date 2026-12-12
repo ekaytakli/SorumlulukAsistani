@@ -1,5 +1,32 @@
 # Public repository öncesi güvenlik ve gizlilik incelemesi
 
+## Aşama 4 — API 35 takip doğrulaması, 12.12.2026
+Son Git diff --check: exit 0, whitespace hatası yok (yalnızca LF/CRLF bilgilendirmesi). Gizli bilgi/Markdown yol-e-posta desen taramasında eşleşme yok; .ps1 MIME/index sınırı önceki kayıtta açıklanmıştır.
+- Yalnızca ön kontrol stdout/stderr ayrımı, PowerShell ilerleme tercihi ve sentetik regresyon testi düzeltildi. Ürün kodu/Android assertion'ları değişmedi.
+- Ayrı .testhost paketinde gerçek JUnit XML: 21 başarılı / 0 başarısız / 0 atlanan; exit 0, 104,4s. JVM/lint tekrar çalıştırılmadı.
+- Kaynak/Markdown desen taramasında anahtar/token/özel anahtar/parola veya kişisel yol/e-posta eşleşmesi yok. Desen taraması tüm olası sırların yokluğunu garanti etmez; .ps1 MIME okuma sınırı önceki kayıtta belgelenmiştir.
+- Raporlar build/local-tests/20261212-161236-android-2061ad altında Git dışında tutulur. Hassas ignored dosya veya index/geçmiş taraması istenmedi.
+- Normal uygulama/AVD verisi sıfırlanmadı. Wipe Data, yeniden başlatma, kill-server, yeni izin/ağ/Firebase/bağımlılık, commit/push veya Aşama 5 çalışması yapılmadı.
+
+
+## Aşama 4 — son takip kontrolü, 12.12.2026
+- Ürün/test kodu değişmedi. Bu takipte yalnızca üç durum/test/güvenlik belgesi güncellendi; commit/push yapılmadı.
+- git diff --check exit 0; status ve stat incelendi. Yeni/değişen dosyalar Aşama 4 kaynakları, testleri ve belgeleridir. Şema, .gitignore, manifest ve backup ayarları değişiklik listesinde yok. Yeni anahtar/yerel konfigürasyon/build çıktısı görünmedi. LF/CRLF bilgilendirme uyarısı whitespace hatası değildir.
+- Erişilebilir proje kaynaklarında anahtar/token/özel anahtar/parola-atama; Markdown'da kişisel kullanıcı yolu/e-posta desenleri tarandı: eşleşme yok. Gerçek hassas değer raporlanmadı. Hassas ignored içerik veya daha önce reddedilen index taraması istenmedi.
+- Cihaz yok: connectedDebugAndroidTest exit 1 / No connected devices!, 20 test yürütülmedi. Görsel CRUD/arama/filtre doğrulaması bekliyor. Önceki 31 başarılı JVM testi ve build/lint kod değişmediği için tekrarlanmadı.
+- Yeni izin/ağ erişimi/Firebase/ücretli hizmet veya veri aktarımı yok. Wipe Data/yeniden başlatma yapılmadı. Desen taraması tüm gizlenmiş sırların yokluğunu garanti etmez.
+
+## Aşama 4 — 12.12.2026
+- Başlangıç Git ağacı temiz, son commit 8479960. Commit/stage/push yok.
+- Varlıklar yalnızca mevcut misafir UUID'si ile yerel Room'da saklanır. ViewModel repository/use case üzerinden çalışır; yeni Firebase/ağ/analytics/izin veya ücretli hizmet eklenmedi.
+- Formlar banka/kart/T.C. kimlik/belge numarası istemez. Gerçek kişisel test verisi yok. Önceden saklanan plaka gibi formda sorulmayan alanlar düzenlemede korunur.
+- Sahiplik ve kira ilişkisi repository/Room sınırlarında korunur. Mantıksal silme geçmiş ödeme/tamamlama kayıtlarını korur; güncellemede eski sürümün üzerine yazma reddedilir.
+- .gitignore ve Android backup dışlamaları değişmedi. Hassas ignored dosyalar okunmadı, genel ignored erişimi talep edilmedi. Yeni servis anahtarı veya gizli konfigürasyon yok.
+- Son erişilebilir proje kaynaklarında anahtar/token/private-key/parola-atama desenleri; Markdown'da kişisel kullanıcı yolu/e-posta desenleri: eşleşme yok. feature/assets içinde log, Float/Double ve Firebase kullanımı eşleşmedi. Desen taraması gizlenmiş tüm sırların yokluğunu garanti etmez.
+- Son kaynakla 31 JVM testi PASSED, 0 başarısız; assembleDebug, testDebugUnitTest, lintDebug ve assembleDebugAndroidTest birleşik görevleri exit 0 (59s). Test APK'sı derlendi; çalışan cihaz olmadığı için 20 Android testi/görsel kontrol bu oturumda çalıştırılmadı.
+- Önceki geliştirme oturumunda sonuçlandırılamayan Git fark kontrolü, yukarıdaki son takipte tamamlandı. Başlangıç Git durumu/son commit doğrulandı. Hassas dosya içeriğine erişim veya index değiştirme yapılmadı.
+- Yeni ağ/konfigürasyon/şema/backup değişikliği yapılmadı. Git geçmişi veya daha önce erişimi reddedilmiş index içerikleri yeniden taranmadı. Gizli değerler rapora alınmadı.
+
 ## Aşama 3 — 12.12.2026
 - Başlangıç çalışma ağacı temiz, son commit dbdbb1e. Commit veya push yapılmadı. Türkçe commit mesajı kuralı AGENTS.md'ye eklendi.
 - Yeni onboarding ekranları yalnızca 11 yaşam kategorisini toplar. Telefon, adres, banka/kimlik bilgisi veya gerçek kişisel test verisi istenmez.

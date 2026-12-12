@@ -2,23 +2,23 @@
 Türkiye'deki kişisel, idari ve finansal sorumlulukları yaşam profiline göre takip etmeyi amaçlayan ücretsiz, reklamsız Android uygulaması.
 
 ## Mevcut kapsam
-Bu sürüm Aşama 3 onboarding ve yaşam profili akışını, ayrıca Aşama 2 veri altyapısını içerir: Hilt, beş sekmeli Navigation Compose, kalıcı açık/koyu/sistem teması, Room v1, DataStore, tipli domain modelleri ve repository/use case katmanları. Ürün henüz kullanıma/yayına hazır değildir. Ekranlar geliştirme durumunu açıkça gösterir; sahte varlık veya ödeme içermez.
-Varlık yönetimi ekranları, kural motoru, bildirim gönderimi, hesap ve bulut senkronizasyonu henüz uygulanmadı. Tam durum: DEVELOPMENT_STATUS.md.
+Bu sürüm Aşama 4 yerel varlık yönetimi, onboarding/yaşam profili ve veri altyapısını içerir: Hilt, beş sekmeli Navigation Compose, kalıcı açık/koyu/sistem teması, Room v1, DataStore, tipli domain modelleri ve repository/use case katmanları. Ürün henüz kullanıma/yayına hazır değildir. Ekranlar geliştirme durumunu açıkça gösterir; sahte varlık veya ödeme içermez.
+Varlıklarım sekmesinde 11 kategori için ekleme/detay/düzenleme/mantıksal silme, arama, filtreler ve kategori sayıları vardır. Ana sayfa hızlı ekleme akışını açar. Otomatik kural motoru, bildirim, hesap ve bulut senkronizasyonu henüz uygulanmadı. Tam durum: DEVELOPMENT_STATUS.md.
 
 ## Ortam ve çalıştırma
 Android Studio'da kök dizini açın, Gradle sync yapın, Android SDK 37'yi kurun. Gradle JDK ayarı gradle/gradle-daemon-jvm.properties ile uyumlu olmalıdır.
 İncelenen ortam: Windows 11, Gradle 9.6.0, AGP 9.5.3, launcher JDK 26.0.1; daemon kriteri Java 25. JVM bytecode hedefi 17.
 Minimum SDK 26: java.time desteği ve bağımlılıklarla uyumlu sade tarih altyapısı için mevcut değer korundu. Android 8 öncesi cihazlar desteklenmez.
 Version catalog bağımlılıkları tek yerde yönetir. AGP'nin yerleşik Kotlin desteği korunur; ayrıca kotlin-android uygulanmaz.
-Run > app ile cihazda çalıştırın. Firebase dosyası olmadan altyapı açılır. Cihazda rastgele misafir UUID'si ve tercihler saklanır. Room veri erişim API'leri hazırdır; yaşam profili ilk açılışta oluşturulur; ayrıntılı varlık giriş ekranları Aşama 4'te gelecektir. Veri cihaz dışına gönderilmez.
+Run > app ile cihazda çalıştırın. Firebase dosyası olmadan altyapı açılır. Cihazda rastgele misafir UUID'si ve tercihler saklanır. Yaşam profili ilk açılışta oluşturulur; varlıklar aynı misafir kimliğiyle Room'da saklanır. Yeni varlığın kategorisi aynı transaction içinde yaşam profiline eklenir. Kategori kaldırılması mevcut varlıkları silmez. Veri cihaz dışına gönderilmez.
 
 ## Kontroller
 PowerShell:
 ```
 .\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
-.\gradlew.bat :app:lintDebug
-.\gradlew.bat :app:connectedDebugAndroidTest
+powershell.exe -NoProfile -File .\scripts\run-tests.ps1 -Mode Unit
+powershell.exe -NoProfile -File .\scripts\run-tests.ps1 -Mode Lint
+powershell.exe -NoProfile -File .\scripts\run-tests.ps1 -Mode Android -Serial emulator-5554
 ```
 Son komut bağlı cihaz/emülatör gerektirir. Gerçek sonuçlar TESTING.md içinde tutulur.
 

@@ -12,4 +12,4 @@ Her aşamanın çıkış kapısı: derleme, ilgili anlamlı testler, hata düzel
 10. Yayın: gerçek cihaz/UI/migration/security testleri, erişilebilirlik, ikon, release optimizasyonu, gizlilik metinleri ve Play kontrolü.
 
 ## Öncelikli sonraki iş
-Aşama 3 onboarding/yaşam profili kodu eklendi. Doğrulama sonuçları DEVELOPMENT_STATUS.md içinde tutulur. Bir sonraki kapsam Aşama 4 çoklu varlık formlarıdır; ayrıca talimat olmadan başlanmaz.
+Aşama 4 varlık yönetimi kodu eklendi; gerçek doğrulama sonuçları DEVELOPMENT_STATUS.md ve TESTING.md içinde tutulur. Bir sonraki ürün kapsamı Aşama 5 kural motorudur; ayrıca talimat olmadan başlanmaz.

@@ -71,7 +71,13 @@ class LocalRecordsRepository @Inject constructor(
     override suspend fun addAsset(asset: Asset) = transaction {
         require(asset.deletedAt == null)
         validateLink(asset)
+        val existing = dao.asset(asset.ownerId, asset.id)
+        if (existing == asset.toEntity()) return@transaction // Safe retry of the same create request.
         dao.insertAsset(asset.toEntity())
+        if (dao.categorySnapshot(asset.ownerId).none { it.category == asset.category }) {
+            dao.insertCategories(listOf(LifeCategoryEntity(asset.ownerId, asset.category)))
+            changed(asset.ownerId, asset.ownerId, SyncRecordType.PROFILE)
+        }
         changed(asset.ownerId, asset.id, SyncRecordType.ASSET)
     }
     override suspend fun updateAsset(asset: Asset) = transaction {

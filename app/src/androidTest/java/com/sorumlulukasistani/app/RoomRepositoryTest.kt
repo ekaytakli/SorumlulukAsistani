@@ -129,6 +129,25 @@ class RoomRepositoryTest {
         try { repository.saveLifeProfile(LifeProfile(UUID.randomUUID(),setOf(AssetCategory.VEHICLE))); fail("Missing owner accepted") }
         catch (_: IllegalArgumentException) { }
     }
+    @Test fun assetCreationIsAtomicWithCategoryAndIdenticalRetryDoesNotDuplicate(): Unit = runBlocking {
+        val first=asset()
+        repository.addAsset(first)
+        val metadata=repository.observeSyncMetadata(owner).first()
+        repository.addAsset(first)
+        repository.addAsset(first.copy(id=UUID.randomUUID()))
+        assertEquals(2,repository.observeAssets(owner).first().size) // Same name is allowed.
+        assertEquals(setOf(AssetCategory.VEHICLE),repository.observeLifeProfile(owner).first().categories)
+        assertTrue(repository.observeLifeProfile(other).first().categories.isEmpty())
+        assertEquals(metadata.first { it.recordId==first.id },repository.observeSyncMetadata(owner).first().first { it.recordId==first.id })
+        try { repository.updateAsset(first.copy(ownerId=other)); fail("Cross-owner update accepted") }
+        catch(_:IllegalArgumentException) {}
+        try { repository.deleteAsset(other,first.id); fail("Cross-owner delete accepted") }
+        catch(_:IllegalArgumentException) {}
+        val invalid=Asset(ownerId=owner,name="Test",details=RentalIncomeDetails(UUID.randomUUID(),RentalType.RESIDENTIAL,2028,null,null),createdAt=now)
+        try { repository.addAsset(invalid); fail("Missing link accepted") } catch(_:IllegalArgumentException) {}
+        assertEquals(setOf(AssetCategory.VEHICLE),repository.observeLifeProfile(owner).first().categories)
+        assertEquals(2,repository.observeAssets(owner).first().size)
+    }
     @Test fun guestSetupIsIdempotentAndCategoryRemovalKeepsAssets(): Unit = runBlocking {
         val original = repository.getProfile(owner)
         val asset = asset(); repository.addAsset(asset)

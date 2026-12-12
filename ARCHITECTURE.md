@@ -1,4 +1,6 @@
 # Mimari
+Aşama 4: feature/assets altında AssetForm (tipli model adaptörü/doğrulama), AssetsViewModel ve AssetsScreen bulunur. ViewModel yalnızca ObserveAssetWorkspace/AddAsset/UpdateAsset/DeleteAsset use case'lerini çağırır. Workspace akışı DataStore misafir kimliği üzerinden Room varlık ve yaşam profili akışlarını birleştirir; kimlik değişirse eski form kapanır. Profil sekmesi güncel Room kategorilerini gösterir, düzenlemeye de bu seçimler aktarılır.
+Form kimliği, sahibi, ilk oluşturma/beklenen updatedAt, alanlar, arama, filtre ve ekran durumu SavedStateHandle'da korunur. Başarısız kayıt taslağı silmez. Ekran rotasyonu/Activity restore desteklenir; force-stop veya görev silmede kaydedilmemiş taslak garantisi yoktur. Kaydedilmemiş değişiklikler için geri ve sekme değiştirme onayı, kayıt sırasında tekrar tıklama/ayrılma koruması vardır.
 Aşama 3 — 12.12.2026: feature/onboarding altında OnboardingViewModel, OnboardingHost ve kaydırılabilir karşılama/seçim/koşullu özet ekranları eklendi. Profil sekmesi gerçek kategori listesini gösterir.
 ManageLifeProfile mevcut repository'leri koordine eder; Hilt singleton Mutex eşzamanlı kayıtları sıraya alır. Room transaction önce, DataStore tamamlandı bayrağı sonra yazılır. İkinci yazma hatasında Room verisi korunur, yeniden deneme idempotenttir. Bayrak true/Room profil eksikse aynı UUID ile eksik profil güvenle oluşturulur; mevcut kategoriler silinmez.
 Onboarding tamamlanması ayrı UI dalıdır; eski wizard geri yığınında tutulmaz. Düzenleme sırasında beş sekmeli navigasyon SaveableStateHolder ile saklanır.
@@ -32,4 +34,4 @@ Kaynaklar:
 - https://developer.android.com/training/data-storage/room/migrating-db-versions
 - https://developer.android.com/topic/libraries/architecture/datastore
 
-Kapsam dışı: kapsamlı varlık CRUD ekranları, otomatik kural değerlendirme, WorkManager bildirimi, Firebase ve yönetici paneli. Bu aşamadaki entity ve katalog modelleri bu işlevlerin uygulanmış olduğu anlamına gelmez.
+Kapsam dışı: otomatik kural değerlendirme, WorkManager bildirimi, Firebase ve yönetici paneli. Bu aşamadaki entity ve katalog modelleri bu işlevlerin uygulanmış olduğu anlamına gelmez.

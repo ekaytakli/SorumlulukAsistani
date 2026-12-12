@@ -1,5 +1,94 @@
 # Test ve doğrulama kaydı
 
+## Aşama 4 — API 35 son doğrulama, 12.12.2026
+Son Git diff --check: exit 0, whitespace hatası yok (yalnızca LF/CRLF bilgilendirmesi). Gizli bilgi/Markdown yol-e-posta desen taramasında eşleşme yok; .ps1 MIME/index sınırı önceki kayıtta açıklanmıştır.
+- Yeni Sorumluluk_Test_API_35 / emulator-5554: API=35, boot=1, x86_64, 720x1280. Betiğin dahili check-test-environment kontrolü HostReady=True / DeviceReady=True / Ready=True.
+- İlk ön kontrolde stdout=1 olmasına rağmen stderr/CLIXML ilerlemesi aynı değere katıldığı için yanlış negatif oluştu. Scalar cihaz sorguları artık yalnızca stdout okur; PowerShell ilerlemesi susturuldu. Exit code ve timeout kontrolü korundu.
+- Yeni stderr kirliliği regresyonu dahil altyapı öz testi exit 0 (6,9s).
+- scripts/run-tests.ps1 -Mode Android -Serial emulator-5554: Passed, exit 0, Android adımı 104,4s. Gerçek JUnit XML: 21 başarılı, 0 başarısız, 0 atlanan, toplam 21; Kesin=True. Eski rapor/cache sonucu kullanılmadı.
+- Rapor: build/local-tests/20261212-161236-android-2061ad/summary.json ve Android-results-*.xml (Git dışında).
+- Kapsam: AssetsScreen 3, AssetPersistence 1, RoomRepository 9, Onboarding 4, ThemeStartup 2, Navigation 1, şablon 1. CRUD/arama/filtre, silme onayı, retry/tekrar kaydetme, eski sürüm, kalıcılık ve owner izolasyonu geçti. ThemeStartup gerçek ekran pikseliyle açık/koyu/sistem tema, durum çubuğu ve yeniden açılış kontrolünü geçti.
+- Ayrı manuel estetik/TalkBack/büyük yazı incelemesi yapılmadı. Ürün kodu ve Android assertion'ları değişmedi; önceki 31 JVM testi ve lint tekrarlanmadı.
+- Normal uygulama/AVD verisi silinmedi; yeniden başlatma, commit/push veya Aşama 5 yok.
+Aşağıdaki eski API 37/altyapı sonuçları tarihsel kayıttır.
+
+
+## Kalıcı Windows yerel test altyapısı — 12.12.2026
+Çalıştırılan doğrulamalar Windows PowerShell 5.1 üzerindedir. PowerShell 7 host seçimi desteklenecek şekilde tasarlandı; PS7 ortamında ayrıca doğrulanmadı. Proje kökünden:
+```powershell
+powershell.exe -NoProfile -File scripts/check-test-environment.ps1 -RequireDevice -Serial emulator-5554
+powershell.exe -NoProfile -File scripts/run-tests.ps1 -Mode Unit
+powershell.exe -NoProfile -File scripts/run-tests.ps1 -Mode Lint
+powershell.exe -NoProfile -File scripts/run-tests.ps1 -Mode Android -Serial emulator-5554
+powershell.exe -NoProfile -File scripts/run-tests.ps1 -Mode All -Serial emulator-5554
+powershell.exe -NoProfile -File scripts/test-test-infrastructure.ps1
+```
+- SDK: -SdkRoot, ANDROID_SDK_ROOT, ANDROID_HOME, standart Windows SDK konumu veya PATH üzerindeki adb. JDK: -JavaHome, JAVA_HOME, Android Studio JBR veya PATH. Sabit kullanıcı yolu ve local.properties içeriği okunmaz. Platform android-37 veya android-37.0 tanınır; Gradle daemon kriteri Java 25, bytecode hedefi 17 korunur.
+- UnitTimeoutSeconds/AndroidTimeoutSeconds/LintTimeoutSeconds varsayılan 300; CommandTimeoutSeconds varsayılan 10 saniye. Aynı anda iki betik çalışması dosya kilidiyle engellenir. Otomatik sonsuz retry veya cihaz başlatma yoktur.
+- Windows Job Object ve başlangıç kapısı, yalnızca bu çalıştırmanın PowerShell/Gradle/ADB istemcisi alt süreçlerini kapsar. Zaman aşımı/kapatmada o job temizlenir. Gradle --no-daemon ve --max-workers=2 kullanır; başka IDE/Java süreçleri ve mevcut ADB sunucusu sonlandırılmaz. Eksik ADB sunucusu otomatik kurulmaz/yeniden başlatılmaz.
+- Android ön kontrolü: SDK/JDK/Wrapper, ADB version/devices, açılış, shell echo, paket yöneticisi, API/ABI, bellek, çözünürlük, AVD adı ve emulator sürüm/accel-check. -HostOnly cihazdan bağımsız kontroller içindir. İki cihaz varsa -Serial zorunludur.
+- Android modu -PisolatedTests=true ile connectedUitestAndroidTest çalıştırır. Normal uygulama kimliği korunur; test hedefi com.sorumlulukasistani.app.testhost olur. Compose test activity/manifest bağımlılıkları debug yapılandırmasından devralınır. Şablon paket testi varyanta göre kesin beklenen kimliği doğrular; diğer assertion'lar kaldırılmadı.
+- Timeout/hatalı Android çalıştırmasından sonra yalnızca ayrı .testhost ve .testhost.test süreçlerine sınırlı force-stop uygulanır. Normal uygulama verisi silinmez. AGP yalnızca ayrı test paketlerini kurup kaldırabilir.
+- Ürün verisi içermeyen Room/DataStore fixture'ları korunur. Yeni AssetPersistenceTest, rastgele test veritabanını kapatıp yeniden açarak varlık/kategori/owner izolasyonunu doğrular; yalnızca kendi rastgele dosyasını temizler. Önceki 20 testle toplam 21 Android test metodu vardır.
+- Raporlar yalnızca Git dışındaki build/local-tests/<çalıştırma>/ altında: stdout/stderr, environment.json, summary.json, JUnit XML kopyaları. .gitignore build/ dışlamasını korur; ekran görüntüleri eklenirse aynı dizine konulmalıdır. Raporlarda makine yolları/sentetik hata metinleri olabilir; public depoya veya issue'ya topluca eklemeyin.
+- Gerçek JUnit testcase düğümleri üzerinden başarılı/başarısız/atlanan sayıları ve hata adı/nedeni hesaplanır. DTD/dış entity yasaktır; mükerrer rapor reddedilir. Eski raporlar yeni sonuç sayılmaz; yalnızca ilgili görev UP-TO-DATE ise önceki sonuç yeniden kullanılmış olarak işaretlenir.
+- Environment, Infrastructure ve Timeout sonuçları başarı değildir. Kesin=false olan sayılar kısmi gözlemdir; toplam test başarısı olarak sunulmaz. Assertion ile çalıştırma hatası FailureKind üzerinden ayrılır. Lint issue severity bilgisi ayrı saklanır; lint başarısı sıfır uyarı demek değildir.
+- Gereksiz test tekrarını Gradle'ın kendi görev girdisi/toolchain/kaynak takibi ve UP-TO-DATE mekanizması önler; ikinci bir kırılgan kaynak parmak izi cache'i kullanılmaz ve ignored kaynaklar taranmaz. UP-TO-DATE sonucu Reused olarak raporlanır; -Force bilinçli --rerun-tasks isteğidir ve pahalıdır. Android koşusu sessizce önceki başarıdan kabul edilmez. Kaynakları kaydedin; aynı proje üzerinde başka bir IDE/test koşusunu eşzamanlı çalıştırmayın.
+- Hata özeti: scripts/show-test-diagnostics.ps1 -Run <çalıştırma-dizin-adı>. Yalnızca aynı aracın bir çalıştırmasına ait kısa/sansürlü Gradle hata satırlarını gösterir; genel ignored dosya erişimi değildir.
+
+### İnceleme ve ölçümler
+Mevcut sistem JUnit4 4.13.2, Compose test APIs, Espresso 3.7.0/AndroidX JUnit 1.3.0, Hilt ve in-memory Room kullanıyor. Robolectric/screenshot/coverage bağımlılığı eklenmedi; IDE UI Automator ekran okuması otomasyonun ön koşulu olmaktan çıkarıldı.
+- AVD: API 37 Play Store x86_64, 6 vCPU, 2048 MB RAM, 1080x2400, GPU auto ve Quick Boot. Mevcut AVD/config/veriler değiştirilmedi.
+- Ölçüm: host yaklaşık 7968 MB RAM, kontrol anında 1360 MB boş bellek, 12 mantıksal işlemci; Java 25.0.4.1, ADB 1.0.41 / platform-tools 37.0.3, emulator 37.3.10.0, accel-check 0, Android boot=1/API=37/ABI=x86_64. ADB shell ve paket yöneticisi bu ölçümde yanıt verdi.
+- Kesin altyapı eksikleri: dış süreç zaman aşımı ve güvenilir sonuç ayrımı yoktu; normal debug paketiyle Activity testleri gerçek yerel tercihleri değiştirebiliyordu. SDK klasör adı yalnızca android-37 varsayıldığında kurulu android-37.0 yanlışlıkla eksik algılandı; düzeltildi.
+- Önceki uiautomator exit 137 ve sonuçsuz enstrümantasyonun tek kök nedeni kanıtlanamadı. 137 süreç sonlandırmasını gösterir, tek başına OOM kanıtı değildir. Düşük boş bellek kaynak baskısını olası kılar; hypervisor/ADB kopması veya UIAutomation çakışması ayrıca kanıtlanmadı.
+- Öneri: mevcut API 37 AVD'yi koruyun. İlave, ayrı API 35 AOSP/Google APIs (Play Store olmadan), x86_64, 720p, 2 vCPU/2 GB RAM test AVD'si oluşturulabilir. 8 GB host hâlâ sınırlıdır; otomatik test için daha fazla boş bellek veya fiziksel test cihazı gerekebilir. WHPX/BIOS/Windows ayarı betik tarafından değiştirilmez; accel-check başarısızsa yetkili kullanıcı bir kez yapılandırmalıdır.
+- Resmi dayanaklar: [Emulator gereksinimleri](https://developer.android.com/studio/run/emulator), [donanım hızlandırma](https://developer.android.com/studio/run/emulator-acceleration), [AVD ayarları](https://developer.android.com/studio/run/managing-avds.html), [Gradle tek kullanımlık daemon](https://docs.gradle.org/current/userguide/gradle_daemon.html). --no-daemon gerektiğinde tek kullanımlık JVM oluşturabilir; job temizliği bunu da kapsar.
+
+### Bu altyapının gerçek doğrulaması
+- Öz test exit 0: PowerShell sözdizimi, başarılı/hatalı çıkış, timeout, job'a ait alt süreç temizliği, JUnit 1 başarılı/1 başarısız/1 atlanan sayımı ve adları, DTD reddi.
+- İlk All kurulum denemesi: Unit/Lint/Android raporsuz Infrastructure (sırasıyla 32,7 / 14,3 / 39,7 saniye; exit 1). Bunlar test assertion sonucu değildir. İzole varyant yapılandırması düzeltilerek son sınırlı doğrulama başlatıldı.
+- Son All çalışması: Unit Passed (46s), gerçek XML: 31 başarılı / 0 başarısız / 0 atlanan; Lint Passed (85,1s). Android Timeout (240,1s), yeni JUnit XML yok; test sayısı kesinleştirilemedi. All sonucu Infrastructure; toplam betik süresi yaklaşık 402s. Önceki 20 + yeni 1 testin çalıştığı/başarılı olduğu iddia edilmez.
+- Timeout bütçesi bu denemede gerçekten uygulandı; host işinin süreçleri ve yalnızca ayrı test paketi için sınırlı cleanup çalıştı. Emülatör, kullanıcı uygulaması ve veriler sıfırlanmadı.
+- Kısa teşhis/rapor okuma için ayrı IDE araç çağrısının yanıtı alınamadı; uzun tekrar döngüsü yapılmadı. Betik bütçesi, IDE/MCP çağrısının daha betik başlamadan beklemesini kapsayamaz. Aynı betikler bağımsız PowerShell terminalinde IDE ekran okumasına ihtiyaç duymadan kullanılabilir.
+- WMI yerine yerel Windows bellek API'si kullanıldı. Son betik sürümüyle öz test exit 0 (10,2s): native bellek, PowerShell syntax, başarı/hatalı çıkış, timeout/alt süreç temizliği, XML sayıları/adları ve DTD reddi geçti. Tazelik filtresi toleranssızdır; ek bir kaynak cache'i yerine Gradle görev girdileri kullanılır. PS7 yürütmesi ayrıca doğrulanmadı.
+- Son Git diff --check exit 0 (yalnızca LF/CRLF bilgilendirmesi); status incelendi, test raporları listede yok. .gitignore build/ kuralı korunur. Ek check-ignore araç çağrısı RPC zaman aşımına uğradı; yeni bir başarılı CLI doğrulaması sayılmadı. Markdown taraması kişisel yol/e-posta eşleşmesi vermedi. IDE .ps1 tam metin okumasını MIME nedeniyle desteklemedi; bu oturumda yazılan betik içerikleri incelendi, disk sözdizimi öz testle doğrulandı.
+- Kalan: mevcut düşük kaynaklı API 37 ortamında 21 Android testinin bitirilmesi; önerilen ayrı hafif test AVD'si/ek boş RAM sağlandıktan sonra yalnızca Android modu çalıştırılmalıdır. Kullanıcının manuel ürün testi yapması gerekmez; bir kez SDK/JDK/AVD/sanallaştırma ortamını hazır etmesi gerekebilir.
+
+
+
+## Aşama 4 — hazır emülatörde sonuçlanmayan test denemesi, 12.12.2026
+- Kullanıcı emulator-5554 device durumunu bildirdi. connectedDebugAndroidTest emülatörü Medium_Phone_API_37.0(AVD) - 17 olarak gördü ve Running tests on devices mesajına ulaştı.
+- .\gradlew.bat :app:connectedDebugAndroidTest --console=plain çalıştırıldı. Görev yaklaşık 12 dakika (722 saniye) boyunca sonuç üretmedi; uzun sorun giderme döngüsüne girmemek için durduruldu. Shell durumu killed/exit 1; bu, bir test assertion hatası veya normal tamamlanmış Gradle sonucu değildir.
+- 20 Android testi için doğrulanmış sonuç elde edilemedi. Kaçının başladığı/tamamlandığı veya başarılı/başarısız/atlandığı belirlenemedi; 20 test başarılı olarak raporlanmaz.
+- Ekran hiyerarşisi okuması uiautomator dump exit 137 ile başarısız oldu. Ekran görüntüsü alınabildi, odak NexusLauncherActivity/ana ekrandaydı. Uygulama simgesine dokunma girişimi varlık ekranını göstermedi. Mevcut APK için am start çağrısının araç yanıtı da alınamadı.
+- Ekleme, düzenleme, silme, arama ve filtreleme akışları görsel olarak doğrulanamadı. Nedenin uygulama kodu mu cihaz/araç çalışma durumu mu olduğu kanıtlanmadı; varsayımsal kod düzeltmesi yapılmadı.
+- Ürün/test kodu değişmedi. Önceki 31 başarılı JVM testi, derleme, lint ve güvenlik kontrolleri tekrarlanmadı. Yalnızca TESTING ve DEVELOPMENT_STATUS güncellendi.
+- Emülatör yeniden başlatılmadı; Wipe Data, commit/push veya Aşama 5 geliştirmesi yapılmadı.
+Aşağıdaki cihaz yokluğu kayıtları önceki denemelere aittir.
+
+## Aşama 4 — son cihaz doğrulama denemesi, 12.12.2026
+- Ürün/test kodu değişmedi. Önceki başarılı assembleDebug, 31 JVM testi ve lint gereksiz yere tekrar çalıştırılmadı.
+- IDE cihaz kontrolü No running devices found döndürdü. ADB sorgusunun araç yanıtı alınamadı; uzun sorun giderme, emülatör başlatma/yeniden başlatma veya Wipe Data uygulanmadı.
+- .\gradlew.bat :app:connectedDebugAndroidTest --console=plain bir kez çalıştırıldı. Exit 1, BUILD FAILED in 5s; neden DeviceException: No connected devices! Bağımlı derleme görevleri UP-TO-DATE.
+- 20 Android testinin hiçbiri yürütülmedi: 0 başarılı test sonucu, test assertion başarısızlığı yok, 20 çalıştırılamayan test. Bu durum testlerin framework tarafından skipped olarak yürütüldüğü anlamına gelmez.
+- Varlık ekleme/düzenleme/silme/arama/filtreleme görsel kontrolü cihaz yokluğu nedeniyle yapılmadı. Kritik çalışma zamanı hatası bulunmadığı iddia edilmez; cihaz doğrulaması bekliyor.
+- git diff --check exit 0. git status --short ve git diff --stat tamamlandı; şema/ignore/manifest/backup dosyaları değişiklik listesinde yok. LF/CRLF bilgilendirme uyarısı dışında whitespace hatası yok.
+- Kaynak ve Markdown gizli bilgi/yerel yol/e-posta desen taraması eşleşme vermedi. Commit/push veya Aşama 5 geliştirmesi yok.
+Aşağıdaki Aşama 4 kayıtları önceki geliştirme çalışmasının sonuçlarıdır.
+
+## Aşama 4 — 12.12.2026
+- AssetFormTest (7 yeni JVM testi): 11 türün kayıpsız dönüşümü, her türde zorunlu alanlar, boş değerlerin tahmin edilmemesi, strict tarih/artık yıl, Türkçe kesin para/ISO basamakları/taşma, model koşulları, null isteğe bağlı alanlar ve ad sınırı.
+- AssetsScreenTest (3 yeni Android testi): gerçek in-memory Room üzerinde çoklu oluşturma/arama/filtre/düzenleme/onaylı silme; kayıt hatası/yeniden deneme/tekrar tıklama; SavedStateHandle taslak kimliği ve beklenen sürümün korunması/eski güncellemenin reddi.
+- RoomRepositoryTest'e aynı oluşturma isteğinin etkisiz tekrarı, aynı isimli farklı kimlikler, atomik yaşam kategorisi, kullanıcı izolasyonu ve geçersiz ilişkide rollback testi eklendi. Önceki geçmiş koruma ve ilişki testleri korunur.
+- Mevcut toplam kaynak envanteri: 31 JVM, 20 Android testi. Cihaz testi çalıştırılmadan başarılı sayılmaz.
+- Birleşik komut: .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --console=plain
+- İlk çalışma exit 0, BUILD SUCCESSFUL, 2m45s (93 görev, 37 çalıştı/56 güncel).
+- Gizli plaka alanının boşluklarını da aynen koruma düzeltmesinden sonra son çalışma exit 0, BUILD SUCCESSFUL, 59s (93 görev, 20 çalıştı/73 güncel). 31 JVM testi ayrı ayrı PASSED, 0 başarısız. Android test APK'sı önceki çalışmada derlendi; son görev UP-TO-DATE.
+- IDE studio_ui_state cihaz kontrolü: No running devices found. ADB sorgusunun araç yanıtı alınamadı; uzun başlatma/bağlantı denemeleri yapılmadı. connectedDebugAndroidTest çalıştırılmadı. 20 Android testi bu yeni kaynakta başarılı olarak raporlanmaz.
+- Yeni ekranların gerçek cihaz görsel/klavye/tarih seçici/açık-koyu tema/rotasyon/TalkBack/büyük yazı kontrolü bekliyor. Önceki aşamanın emülatör sonuçları yeni ekranların doğrulaması değildir.
+- Yeni şema/migration yok. Protobuf/JDK Unsafe uyarısı görüldü; lint görevinin başarısı sıfır uyarı iddiası değildir.
+
 ## Aşama 3 — 12.12.2026, son doğrulama
 - Kullanıcının Device Manager Cold Boot işlemi sonrasında adb devices emulator-5554 device gösterdi. Veri silme/Wipe Data yapılmadı.
 - Son birleşik komut: connectedDebugAndroidTest, assembleDebug, testDebugUnitTest, lintDebug, assembleDebugAndroidTest (--console=plain). Exit 0, BUILD SUCCESSFUL, 4m46s; 94 görev (10 çalıştı, 84 güncel). Gereksiz tekrar çalıştırma yapılmadı.

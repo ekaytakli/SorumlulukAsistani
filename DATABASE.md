@@ -1,4 +1,7 @@
 # Yerel veri katmanı — şema v1
+Aşama 4: Room şeması, 10 tablo ve AssetDetails JSON v1 sözleşmesi değişmedi. Migration gerekmiyor. Formlar mevcut modellerin adaptörüdür; plaka ve muafiyet-bilgisi bayrağı gibi formda sorulmayan mevcut alanlar düzenlemede korunur.
+Varlık ekleme, eksik yaşam kategorisini ekleme ve iki kaydın metadata değişiklikleri tek transaction içindedir. Aynı UUID ve birebir aynı payload ile oluşturma isteği tekrarı etkisizdir; farklı UUID ile aynı isim serbesttir. Farklı içerikli aynı kimlik üzerine yazılmaz. Düzenleme eski updatedAt korumasını kullanır; form geri yüklenirken beklenen sürüm güncel kayıtla sessizce değiştirilmez.
+İsteğe bağlı bilinmeyen tutar/tarih null kalır. Mevcut v1 modelinde zorunlu olan sözleşme/abonelik/belge/taksit tarihleri ve borç planı tutarları kullanıcı tarafından verilmeden kayıt tamamlanmaz; varsayılan tarih/sıfır tutar oluşturulmaz. Bu alanları nullable yapmak ileride açık veri sözleşmesi geçişi gerektirir.
 Aşama 2, 10.12.2026. Room 2.8.5, KSP, Hilt; veritabanı assistant.db. İlk kez oluşturulan gerçek şema app/schemas/com.sorumlulukasistani.app.core.database.AssistantDatabase/1.json altında dışa aktarılır. Şema yalnızca yapı metadatasıdır; kullanıcı verisi içermez ve Git'e dahil edilmelidir.
 
 ## Tablolar ve ilişkiler

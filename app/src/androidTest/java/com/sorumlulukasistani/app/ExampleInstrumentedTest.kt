@@ -19,6 +19,8 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.sorumlulukasistani.app", appContext.packageName)
+        val isolated = InstrumentationRegistry.getArguments().getString("isolatedTests") == "true"
+        val expected = if (isolated) "com.sorumlulukasistani.app.testhost" else "com.sorumlulukasistani.app"
+        assertEquals(expected, appContext.packageName)
     }
 }

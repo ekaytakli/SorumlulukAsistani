@@ -59,6 +59,7 @@ firebase-debug.log*
 *.p12
 *.pfx
 
+# Local test reports/screenshots/process logs are written only to build/local-tests/ (covered by build/).
 # Packaged builds, profiling output, logs, and local user data
 *.apk
 *.aab
